@@ -590,39 +590,36 @@ export default function AdminCertificateDesigner({ auth }) {
                       Images & Logo
                     </h3>
                     
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <Label>Logo URL</Label>
-                        <Input 
-                          value={template.logo_url}
-                          onChange={(e) => setTemplate({...template, logo_url: e.target.value})}
-                          placeholder="https://example.com/logo.png"
-                        />
-                        {template.logo_url && (
-                          <img src={template.logo_url} alt="Logo preview" className="h-16 mt-2 object-contain" />
-                        )}
-                      </div>
+                    <div className="space-y-6">
+                      <ImageUploader
+                        label="Academy Logo"
+                        description="Upload your academy/organization logo"
+                        value={template.logo_url}
+                        onChange={(url) => setTemplate({...template, logo_url: url})}
+                        maxSize={2}
+                      />
 
-                      <div className="space-y-2">
-                        <Label>Background Image URL (optional)</Label>
-                        <Input 
-                          value={template.background_image_url}
-                          onChange={(e) => setTemplate({...template, background_image_url: e.target.value})}
-                          placeholder="https://example.com/background.png"
-                        />
-                      </div>
+                      <ImageUploader
+                        label="Background Image (optional)"
+                        description="A subtle background pattern or watermark"
+                        value={template.background_image_url}
+                        onChange={(url) => setTemplate({...template, background_image_url: url})}
+                        maxSize={3}
+                      />
 
-                      <div className="space-y-2">
-                        <Label>Seal Image URL (optional)</Label>
-                        <Input 
-                          value={template.seal_image_url}
-                          onChange={(e) => setTemplate({...template, seal_image_url: e.target.value})}
-                          placeholder="https://example.com/seal.png"
-                        />
-                      </div>
+                      <ImageUploader
+                        label="Seal Image (optional)"
+                        description="Custom seal/stamp image for the certificate"
+                        value={template.seal_image_url}
+                        onChange={(url) => setTemplate({...template, seal_image_url: url})}
+                        maxSize={2}
+                      />
 
-                      <div className="flex items-center justify-between">
-                        <Label>Show Seal</Label>
+                      <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
+                        <div>
+                          <Label>Show Seal</Label>
+                          <p className="text-xs text-[#64748B]">Display seal on certificate</p>
+                        </div>
                         <Switch
                           checked={template.show_seal}
                           onCheckedChange={(checked) => setTemplate({...template, show_seal: checked})}
@@ -639,18 +636,14 @@ export default function AdminCertificateDesigner({ auth }) {
                       Signature Details
                     </h3>
                     
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <Label>Signature Image URL (optional)</Label>
-                        <Input 
-                          value={template.signature_image_url}
-                          onChange={(e) => setTemplate({...template, signature_image_url: e.target.value})}
-                          placeholder="https://example.com/signature.png"
-                        />
-                        {template.signature_image_url && (
-                          <img src={template.signature_image_url} alt="Signature preview" className="h-12 mt-2 object-contain" />
-                        )}
-                      </div>
+                    <div className="space-y-6">
+                      <ImageUploader
+                        label="Signature Image (optional)"
+                        description="Upload a signature image (PNG with transparent background recommended)"
+                        value={template.signature_image_url}
+                        onChange={(url) => setTemplate({...template, signature_image_url: url})}
+                        maxSize={1}
+                      />
 
                       <div className="space-y-2">
                         <Label>Signatory Name</Label>
