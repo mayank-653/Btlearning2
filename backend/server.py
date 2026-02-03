@@ -1082,6 +1082,43 @@ async def reset_certificate_template(admin: dict = Depends(get_admin_user)):
     await db.certificate_template.delete_one({"template_id": "default"})
     return {"message": "Certificate template reset to default"}
 
+@api_router.post("/admin/upload-image")
+async def upload_image(file: UploadFile = File(...), admin: dict = Depends(get_admin_user)):
+    """Upload an image for certificate template (logo, signature, seal, background)"""
+    
+    # Validate file type
+    allowed_types = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"]
+    if file.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Invalid file type. Allowed: PNG, JPEG, WebP, GIF")
+    
+    # Validate file size (max 5MB)
+    file_size = 0
+    content = await file.read()
+    file_size = len(content)
+    if file_size > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large. Maximum size is 5MB")
+    
+    # Generate unique filename
+    file_ext = file.filename.split('.')[-1] if '.' in file.filename else 'png'
+    unique_filename = f"{uuid.uuid4().hex}.{file_ext}"
+    file_path = UPLOADS_DIR / unique_filename
+    
+    # Save file
+    try:
+        with open(file_path, "wb") as f:
+            f.write(content)
+    except Exception as e:
+        logger.error(f"Failed to save file: {e}")
+        raise HTTPException(status_code=500, detail="Failed to save file")
+    
+    # Return the URL - using relative path that will be served by the static mount
+    return {
+        "url": f"/uploads/{unique_filename}",
+        "filename": unique_filename,
+        "size": file_size,
+        "content_type": file.content_type
+    }
+
 # ===================== COUPON ADMIN ROUTES =====================
 
 @api_router.get("/admin/coupons")
