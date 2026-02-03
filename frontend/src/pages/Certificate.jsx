@@ -17,17 +17,22 @@ export default function Certificate({ auth }) {
   const navigate = useNavigate();
   const { certificateId } = useParams();
   const [certificate, setCertificate] = useState(null);
+  const [template, setTemplate] = useState(null);
   const [loading, setLoading] = useState(true);
   const certificateRef = useRef(null);
 
   useEffect(() => {
-    fetchCertificate();
+    fetchData();
   }, [certificateId]);
 
-  const fetchCertificate = async () => {
+  const fetchData = async () => {
     try {
-      const response = await axios.get(`${API}/certificates/${certificateId}`);
-      setCertificate(response.data);
+      const [certResponse, templateResponse] = await Promise.all([
+        axios.get(`${API}/certificates/${certificateId}`),
+        axios.get(`${API}/certificate-template`)
+      ]);
+      setCertificate(certResponse.data);
+      setTemplate(templateResponse.data);
     } catch (error) {
       toast.error("Certificate not found");
       navigate('/dashboard');

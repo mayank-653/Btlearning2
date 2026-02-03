@@ -164,11 +164,18 @@ export default function AdminCertificates({ auth }) {
         {/* Main Content */}
         <main className="flex-1 p-6 lg:p-8 min-h-screen">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Outfit' }}>
-              Certificates
-            </h1>
-            <p className="text-[#64748B]">{certificates.length} certificates issued</p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Outfit' }}>
+                Certificates
+              </h1>
+              <p className="text-[#64748B]">{certificates.length} certificates issued</p>
+            </div>
+            <Link to="/admin/certificate-designer">
+              <Button className="bg-[#0F52BA] hover:bg-[#0F52BA]/90 text-white" data-testid="certificate-designer-btn">
+                <Palette className="h-4 w-4 mr-2" /> Customize Template
+              </Button>
+            </Link>
           </div>
 
           {/* Search */}
