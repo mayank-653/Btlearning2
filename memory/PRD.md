@@ -67,12 +67,16 @@ Build a complete online course platform named BT Academy with a modern, responsi
     - Track usage count
   - Student management
   - Certificate management (view, verify, reissue)
-  - **Certificate Designer** ✅ NEW:
+  - **Certificate Designer** ✅ UPDATED:
     - Customize certificate colors (Primary, Secondary, Text, Accent, Background, Border)
     - Select font family (Outfit, Playfair Display, Georgia, Times New Roman, Arial)
     - Select border style (Solid, Double, Dashed, None)
     - Customize text (Academy name, title, subtitle, description)
-    - Add custom images (logo, background, signature, seal)
+    - **Direct image upload** (drag & drop) for:
+      - Academy Logo (max 2MB)
+      - Background Image (max 3MB)
+      - Seal Image (max 2MB)
+      - Signature Image (max 1MB)
     - Toggle seal visibility
     - Live preview with real-time updates
     - Save template to database
