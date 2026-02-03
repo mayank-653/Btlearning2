@@ -193,4 +193,6 @@ Build a complete online course platform named BT Academy with a modern, responsi
 - `/api/certificates`, `/api/certificates/verify/{number}` - Certificates
 - `/api/certificate-template` - GET template (public)
 - `/api/admin/certificate-template` - PUT template, POST reset (admin)
+- `/api/admin/upload-image` - POST image upload (admin) ✅ NEW
+- `/api/uploads/{filename}` - Static file serving for uploaded images ✅ NEW
 - `/api/admin/analytics` - Dashboard stats
