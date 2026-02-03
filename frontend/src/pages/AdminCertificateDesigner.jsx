@@ -74,8 +74,8 @@ function ImageUploader({ label, value, onChange, accept = "image/*", maxSize = 5
         }
       });
       
-      // Construct full URL for the uploaded image
-      const imageUrl = `${BACKEND_URL}${response.data.url}`;
+      // Construct full URL for the uploaded image - use /api/uploads for Kubernetes ingress routing
+      const imageUrl = `${BACKEND_URL}/api${response.data.url}`;
       onChange(imageUrl);
       toast.success("Image uploaded successfully");
     } catch (error) {
