@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -20,7 +20,9 @@ import {
   Type,
   Image,
   FileSignature,
-  Eye
+  Eye,
+  Upload,
+  Trash2
 } from "lucide-react";
 import {
   Select,
@@ -34,6 +36,147 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs"
 import { toast } from "sonner";
 import axios from "axios";
 import { API } from "../App";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+
+// Image Upload Component
+function ImageUploader({ label, value, onChange, accept = "image/*", maxSize = 5, description }) {
+  const fileInputRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+
+  const handleFileSelect = async (file) => {
+    if (!file) return;
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please select an image file");
+      return;
+    }
+    
+    // Validate file size
+    if (file.size > maxSize * 1024 * 1024) {
+      toast.error(`File too large. Maximum size is ${maxSize}MB`);
+      return;
+    }
+    
+    setUploading(true);
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const token = localStorage.getItem("bt_token");
+      const response = await axios.post(`${API}/admin/upload-image`, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
+      // Construct full URL for the uploaded image
+      const imageUrl = `${BACKEND_URL}${response.data.url}`;
+      onChange(imageUrl);
+      toast.success("Image uploaded successfully");
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast.error(error.response?.data?.detail || "Failed to upload image");
+    }
+    
+    setUploading(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files[0];
+    handleFileSelect(file);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+  };
+
+  const handleRemove = () => {
+    onChange("");
+  };
+
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      {description && <p className="text-xs text-[#64748B]">{description}</p>}
+      
+      {value ? (
+        <div className="relative group">
+          <div className="border border-[#E2E8F0] rounded-lg p-3 bg-[#F8FAFC]">
+            <img 
+              src={value} 
+              alt={label} 
+              className="max-h-24 object-contain mx-auto"
+            />
+          </div>
+          <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 w-8 p-0 bg-white"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="h-4 w-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 w-8 p-0 bg-white text-red-500 hover:text-red-600 hover:bg-red-50"
+              onClick={handleRemove}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+            dragOver ? 'border-[#0F52BA] bg-[#E0F2FE]' : 'border-[#E2E8F0] hover:border-[#0F52BA] hover:bg-[#F8FAFC]'
+          }`}
+          onClick={() => fileInputRef.current?.click()}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+        >
+          {uploading ? (
+            <div className="flex flex-col items-center">
+              <Loader2 className="h-8 w-8 text-[#0F52BA] animate-spin mb-2" />
+              <p className="text-sm text-[#64748B]">Uploading...</p>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center">
+              <Upload className="h-8 w-8 text-[#64748B] mb-2" />
+              <p className="text-sm font-medium text-[#0F172A]">Click to upload or drag & drop</p>
+              <p className="text-xs text-[#64748B] mt-1">PNG, JPG, WebP up to {maxSize}MB</p>
+            </div>
+          )}
+        </div>
+      )}
+      
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={accept}
+        className="hidden"
+        onChange={(e) => handleFileSelect(e.target.files[0])}
+      />
+    </div>
+  );
+}
 
 export default function AdminCertificateDesigner({ auth }) {
   const navigate = useNavigate();
