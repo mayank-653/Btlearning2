@@ -41,17 +41,18 @@ export default function Certificate({ auth }) {
   };
 
   const handleDownload = () => {
+    const t = template || {};
     const printWindow = window.open('', '_blank');
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
           <title>Certificate - ${certificate.course_title}</title>
-          <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+          <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Georgia&display=swap" rel="stylesheet">
           <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
             body { 
-              font-family: 'Outfit', sans-serif;
+              font-family: '${t.font_family || 'Outfit'}', sans-serif;
               background: white;
             }
             .certificate {
@@ -59,15 +60,16 @@ export default function Certificate({ auth }) {
               height: 700px;
               margin: 0 auto;
               padding: 40px;
-              background: linear-gradient(135deg, #F8FAFC 0%, #E0F2FE 100%);
-              border: 8px solid #0F52BA;
+              background: ${t.background_color || '#F8FAFC'};
+              ${t.background_image_url ? `background-image: url(${t.background_image_url}); background-size: cover; background-position: center;` : ''}
+              border: 8px ${t.border_style || 'solid'} ${t.border_color || '#0F52BA'};
               position: relative;
             }
             .certificate::before {
               content: '';
               position: absolute;
               inset: 12px;
-              border: 2px solid #00A896;
+              border: 2px solid ${t.secondary_color || '#00A896'};
               pointer-events: none;
             }
             .header {
@@ -84,7 +86,7 @@ export default function Certificate({ auth }) {
             .logo-icon {
               width: 50px;
               height: 50px;
-              background: #0F52BA;
+              background: ${t.primary_color || '#0F52BA'};
               border-radius: 10px;
               display: flex;
               align-items: center;
@@ -92,15 +94,19 @@ export default function Certificate({ auth }) {
               color: white;
               font-size: 24px;
             }
+            .logo-img {
+              height: 50px;
+              object-fit: contain;
+            }
             .logo-text {
               font-size: 28px;
               font-weight: 700;
-              color: #0F172A;
+              color: ${t.text_color || '#0F172A'};
             }
             .title {
               font-size: 42px;
               font-weight: 700;
-              color: #0F52BA;
+              color: ${t.primary_color || '#0F52BA'};
               text-transform: uppercase;
               letter-spacing: 4px;
               margin-bottom: 10px;
@@ -122,9 +128,9 @@ export default function Certificate({ auth }) {
               font-family: 'Playfair Display', serif;
               font-size: 48px;
               font-weight: 600;
-              color: #0F172A;
+              color: ${t.text_color || '#0F172A'};
               margin-bottom: 20px;
-              border-bottom: 3px solid #00A896;
+              border-bottom: 3px solid ${t.secondary_color || '#00A896'};
               display: inline-block;
               padding-bottom: 10px;
             }
@@ -137,7 +143,7 @@ export default function Certificate({ auth }) {
             .course-name {
               font-size: 24px;
               font-weight: 600;
-              color: #0F52BA;
+              color: ${t.primary_color || '#0F52BA'};
               margin-bottom: 30px;
             }
             .footer {
@@ -152,8 +158,12 @@ export default function Certificate({ auth }) {
             }
             .signature-line {
               width: 200px;
-              border-top: 2px solid #0F172A;
+              border-top: 2px solid ${t.text_color || '#0F172A'};
               margin-bottom: 8px;
+            }
+            .signature-img {
+              height: 40px;
+              margin-bottom: 5px;
             }
             .label {
               font-size: 12px;
@@ -163,7 +173,7 @@ export default function Certificate({ auth }) {
             }
             .value {
               font-size: 14px;
-              color: #0F172A;
+              color: ${t.text_color || '#0F172A'};
               font-weight: 500;
               margin-top: 5px;
             }
@@ -173,12 +183,12 @@ export default function Certificate({ auth }) {
               background: #F1F5F9;
               padding: 8px 16px;
               border-radius: 6px;
-              color: #0F52BA;
+              color: ${t.primary_color || '#0F52BA'};
             }
             .seal {
               width: 80px;
               height: 80px;
-              background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+              background: linear-gradient(135deg, ${t.accent_color || '#F59E0B'} 0%, ${t.accent_color || '#F59E0B'}dd 100%);
               border-radius: 50%;
               display: flex;
               align-items: center;
@@ -186,6 +196,11 @@ export default function Certificate({ auth }) {
               color: white;
               font-size: 32px;
               box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+            }
+            .seal-img {
+              width: 50px;
+              height: 50px;
+              object-fit: contain;
             }
             @media print {
               body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -197,18 +212,18 @@ export default function Certificate({ auth }) {
           <div class="certificate">
             <div class="header">
               <div class="logo">
-                <div class="logo-icon">🎓</div>
-                <span class="logo-text">BT Academy</span>
+                ${t.logo_url ? `<img src="${t.logo_url}" alt="Logo" class="logo-img" />` : `<div class="logo-icon">🎓</div>`}
+                <span class="logo-text">${t.academy_name || 'BT Academy'}</span>
               </div>
-              <h1 class="title">Certificate of Completion</h1>
-              <p class="subtitle">This is to certify that</p>
+              <h1 class="title">${t.title_text || 'Certificate of Completion'}</h1>
+              <p class="subtitle">${t.subtitle_text || 'This is to certify that'}</p>
             </div>
             
             <div class="content">
               <p class="presented-to">This certificate is proudly presented to</p>
               <h2 class="name">${certificate.user_name}</h2>
               <p class="description">
-                for successfully completing all the requirements and demonstrating proficiency in
+                ${t.description_text || 'for successfully completing all the requirements and demonstrating proficiency in'}
               </p>
               <h3 class="course-name">${certificate.course_title}</h3>
             </div>
@@ -220,12 +235,22 @@ export default function Certificate({ auth }) {
                 <p class="value">${new Date(certificate.completion_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
               </div>
               
-              <div class="seal">🏆</div>
+              ${t.show_seal !== false ? `
+                <div class="seal">
+                  ${t.seal_image_url ? `<img src="${t.seal_image_url}" alt="Seal" class="seal-img" />` : '🏆'}
+                </div>
+              ` : ''}
               
               <div class="cert-section">
-                <p class="label">Certificate Number</p>
-                <p class="cert-number">${certificate.certificate_number}</p>
+                ${t.signature_image_url ? `<img src="${t.signature_image_url}" alt="Signature" class="signature-img" />` : ''}
+                <div class="signature-line"></div>
+                <p class="value">${t.signature_name || 'BT Academy'}</p>
+                <p class="label">${t.signature_title || 'Director of Education'}</p>
               </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+              <p class="cert-number">${certificate.certificate_number}</p>
             </div>
           </div>
           <script>
