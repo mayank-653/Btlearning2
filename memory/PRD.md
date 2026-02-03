@@ -15,6 +15,7 @@ Build a complete online course platform named BT Academy with a modern, responsi
 - Progress tracking per enrollment
 - Certificate generation with unique IDs (e.g., BT-2026-AI-000123)
 - Certificate verification system
+- Certificate template customization
 - Role-based access control
 - Responsive design
 
@@ -30,6 +31,7 @@ Build a complete online course platform named BT Academy with a modern, responsi
 - Payment order creation with discount calculation (Razorpay LIVE keys configured)
 - Progress tracking API
 - Certificate generation with unique numbers
+- **Certificate Template APIs**: GET, PUT, Reset template settings
 - Admin analytics API
 - Seed courses endpoint (10 pre-added courses)
 
@@ -43,7 +45,7 @@ Build a complete online course platform named BT Academy with a modern, responsi
   - Discounted price display
 - Course learning page with video player (ReactPlayer)
 - Student dashboard with progress stats
-- Certificate view and download
+- Certificate view and download (now uses dynamic template!)
 - Certificate verification page
 - **Admin portal:**
   - Admin login page
@@ -65,9 +67,19 @@ Build a complete online course platform named BT Academy with a modern, responsi
     - Track usage count
   - Student management
   - Certificate management (view, verify, reissue)
+  - **Certificate Designer** ✅ NEW:
+    - Customize certificate colors (Primary, Secondary, Text, Accent, Background, Border)
+    - Select font family (Outfit, Playfair Display, Georgia, Times New Roman, Arial)
+    - Select border style (Solid, Double, Dashed, None)
+    - Customize text (Academy name, title, subtitle, description)
+    - Add custom images (logo, background, signature, seal)
+    - Toggle seal visibility
+    - Live preview with real-time updates
+    - Save template to database
+    - Reset to default option
 
 ### Pre-Added Courses (10)
-1. Generative AI Fundamentals - ₹4,999 (was ₹4,500 - price updated)
+1. Generative AI Fundamentals - ₹4,999
 2. Digital Marketing Certification - ₹3,999
 3. Basic Computer Course A to Z - ₹1,999
 4. Data Analyst Professional - ₹5,999
@@ -103,6 +115,7 @@ Build a complete online course platform named BT Academy with a modern, responsi
 - [x] Progress tracking
 - [x] Certificate generation
 - [x] Course content management (add/edit/delete lessons)
+- [x] Certificate template customization
 
 ### P1 (High Priority) - Remaining
 - [ ] Email notifications (enrollment confirmation, certificate issued)
@@ -124,3 +137,56 @@ Build a complete online course platform named BT Academy with a modern, responsi
 2. Implement course ratings and reviews
 3. Add quiz/assessment feature per lesson
 4. Create instructor role for course creation
+
+## Code Architecture
+```
+/app/
+├── backend/
+│   ├── .env (MONGO_URL, RAZORPAY keys, JWT_SECRET)
+│   ├── requirements.txt
+│   ├── server.py (FastAPI with all routes)
+│   └── tests/
+│       └── test_certificate_designer.py
+├── frontend/
+│   ├── .env (REACT_APP_BACKEND_URL)
+│   ├── package.json
+│   └── src/
+│       ├── App.js (Routes)
+│       ├── components/ui/ (Shadcn components)
+│       └── pages/
+│           ├── AdminCertificateDesigner.jsx ✅
+│           ├── AdminCertificates.jsx
+│           ├── AdminCoupons.jsx
+│           ├── AdminCourseEditor.jsx
+│           ├── AdminCourses.jsx
+│           ├── AdminDashboard.jsx
+│           ├── AdminLogin.jsx
+│           ├── AdminStudents.jsx
+│           ├── Certificate.jsx (uses dynamic template)
+│           ├── CertificateVerify.jsx
+│           ├── CourseCatalog.jsx
+│           ├── CourseDetail.jsx
+│           ├── CourseLearning.jsx
+│           ├── Landing.jsx
+│           ├── Login.jsx
+│           └── StudentDashboard.jsx
+└── test_reports/
+    ├── iteration_1.json
+    ├── iteration_2.json
+    └── iteration_3.json
+```
+
+## Key API Endpoints
+- `/api/auth/register`, `/api/auth/login` - Student auth
+- `/api/auth/admin/login` - Admin auth
+- `/api/courses`, `/api/courses/{id}` - Course listing
+- `/api/admin/courses` - Admin course CRUD
+- `/api/admin/courses/{id}/lessons` - Lesson management
+- `/api/admin/coupons` - Coupon CRUD
+- `/api/coupons/validate` - Validate coupon
+- `/api/payments/create-order`, `/api/payments/verify` - Razorpay
+- `/api/enrollments`, `/api/enrollments/{id}/progress` - Enrollment & progress
+- `/api/certificates`, `/api/certificates/verify/{number}` - Certificates
+- `/api/certificate-template` - GET template (public)
+- `/api/admin/certificate-template` - PUT template, POST reset (admin)
+- `/api/admin/analytics` - Dashboard stats
