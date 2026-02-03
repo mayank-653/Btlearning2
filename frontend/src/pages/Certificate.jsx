@@ -348,40 +348,72 @@ export default function Certificate({ auth }) {
         {/* Certificate Preview */}
         <div 
           ref={certificateRef}
-          className="bg-gradient-to-br from-[#F8FAFC] to-[#E0F2FE] rounded-2xl p-8 border-8 border-[#0F52BA] relative shadow-xl animate-slide-up"
+          className="rounded-2xl p-8 border-8 relative shadow-xl animate-slide-up"
+          style={{
+            backgroundColor: template?.background_color || '#F8FAFC',
+            borderColor: template?.border_color || '#0F52BA',
+            borderStyle: template?.border_style || 'solid',
+            fontFamily: template?.font_family || 'Outfit',
+            backgroundImage: template?.background_image_url ? `url(${template.background_image_url})` : 'linear-gradient(135deg, #F8FAFC 0%, #E0F2FE 100%)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+          }}
         >
           {/* Inner Border */}
-          <div className="absolute inset-3 border-2 border-[#00A896] rounded-xl pointer-events-none" />
+          <div 
+            className="absolute inset-3 border-2 rounded-xl pointer-events-none"
+            style={{ borderColor: template?.secondary_color || '#00A896' }}
+          />
 
           {/* Header */}
           <div className="text-center mb-8 relative z-10">
             <div className="flex items-center justify-center space-x-3 mb-6">
-              <div className="w-14 h-14 bg-[#0F52BA] rounded-xl flex items-center justify-center">
-                <GraduationCap className="h-8 w-8 text-white" />
-              </div>
-              <span className="text-3xl font-bold text-[#0F172A]" style={{ fontFamily: 'Outfit' }}>
-                BT Academy
+              {template?.logo_url ? (
+                <img src={template.logo_url} alt="Logo" className="h-14 object-contain" />
+              ) : (
+                <div 
+                  className="w-14 h-14 rounded-xl flex items-center justify-center"
+                  style={{ backgroundColor: template?.primary_color || '#0F52BA' }}
+                >
+                  <GraduationCap className="h-8 w-8 text-white" />
+                </div>
+              )}
+              <span 
+                className="text-3xl font-bold"
+                style={{ color: template?.text_color || '#0F172A', fontFamily: template?.font_family || 'Outfit' }}
+              >
+                {template?.academy_name || 'BT Academy'}
               </span>
             </div>
-            <h2 className="text-4xl font-bold text-[#0F52BA] tracking-[0.2em] uppercase mb-2" style={{ fontFamily: 'Outfit' }}>
-              Certificate of Completion
+            <h2 
+              className="text-4xl font-bold tracking-[0.2em] uppercase mb-2"
+              style={{ color: template?.primary_color || '#0F52BA', fontFamily: template?.font_family || 'Outfit' }}
+            >
+              {template?.title_text || 'Certificate of Completion'}
             </h2>
-            <p className="text-[#64748B]">This is to certify that</p>
+            <p className="text-[#64748B]">{template?.subtitle_text || 'This is to certify that'}</p>
           </div>
 
           {/* Content */}
           <div className="text-center mb-8 relative z-10">
             <p className="text-[#64748B] mb-4">This certificate is proudly presented to</p>
             <h3 
-              className="text-5xl font-semibold text-[#0F172A] mb-6 pb-4 border-b-4 border-[#00A896] inline-block"
-              style={{ fontFamily: 'Playfair Display, serif' }}
+              className="text-5xl font-semibold mb-6 pb-4 border-b-4 inline-block"
+              style={{ 
+                color: template?.text_color || '#0F172A',
+                borderColor: template?.secondary_color || '#00A896',
+                fontFamily: 'Playfair Display, serif'
+              }}
             >
               {certificate.user_name}
             </h3>
             <p className="text-[#475569] mb-4 max-w-2xl mx-auto">
-              for successfully completing all the requirements and demonstrating proficiency in
+              {template?.description_text || 'for successfully completing all the requirements and demonstrating proficiency in'}
             </p>
-            <h4 className="text-2xl font-semibold text-[#0F52BA]" style={{ fontFamily: 'Outfit' }}>
+            <h4 
+              className="text-2xl font-semibold"
+              style={{ color: template?.primary_color || '#0F52BA', fontFamily: template?.font_family || 'Outfit' }}
+            >
               {certificate.course_title}
             </h4>
           </div>
@@ -389,9 +421,12 @@ export default function Certificate({ auth }) {
           {/* Footer */}
           <div className="flex justify-between items-end mt-12 relative z-10">
             <div className="text-center">
-              <div className="w-48 border-t-2 border-[#0F172A] mb-2" />
+              <div 
+                className="w-48 border-t-2 mb-2"
+                style={{ borderColor: template?.text_color || '#0F172A' }}
+              />
               <p className="text-xs text-[#64748B] uppercase tracking-wider">Date of Completion</p>
-              <p className="font-medium text-[#0F172A]">
+              <p className="font-medium" style={{ color: template?.text_color || '#0F172A' }}>
                 {new Date(certificate.completion_date).toLocaleDateString('en-US', { 
                   year: 'numeric', 
                   month: 'long', 
@@ -401,16 +436,49 @@ export default function Certificate({ auth }) {
             </div>
 
             {/* Seal */}
-            <div className="w-20 h-20 bg-gradient-to-br from-[#F59E0B] to-[#D97706] rounded-full flex items-center justify-center shadow-lg">
-              <Award className="h-10 w-10 text-white" />
-            </div>
+            {template?.show_seal !== false && (
+              <div 
+                className="w-20 h-20 rounded-full flex items-center justify-center shadow-lg"
+                style={{ 
+                  background: `linear-gradient(135deg, ${template?.accent_color || '#F59E0B'} 0%, ${template?.accent_color || '#F59E0B'}dd 100%)`
+                }}
+              >
+                {template?.seal_image_url ? (
+                  <img src={template.seal_image_url} alt="Seal" className="w-12 h-12 object-contain" />
+                ) : (
+                  <Award className="h-10 w-10 text-white" />
+                )}
+              </div>
+            )}
 
             <div className="text-center">
-              <p className="text-xs text-[#64748B] uppercase tracking-wider mb-2">Certificate Number</p>
-              <p className="font-mono text-sm bg-[#F1F5F9] px-4 py-2 rounded-lg text-[#0F52BA]">
-                {certificate.certificate_number}
+              {template?.signature_image_url && (
+                <img src={template.signature_image_url} alt="Signature" className="h-10 mx-auto mb-1" />
+              )}
+              <div 
+                className="w-48 border-t-2 mb-2"
+                style={{ borderColor: template?.text_color || '#0F172A' }}
+              />
+              <p className="font-medium" style={{ color: template?.text_color || '#0F172A' }}>
+                {template?.signature_name || 'BT Academy'}
+              </p>
+              <p className="text-xs text-[#64748B]">
+                {template?.signature_title || 'Director of Education'}
               </p>
             </div>
+          </div>
+
+          {/* Certificate Number */}
+          <div className="text-center mt-6 relative z-10">
+            <p 
+              className="font-mono text-sm px-4 py-2 rounded-lg inline-block"
+              style={{ 
+                backgroundColor: '#F1F5F9',
+                color: template?.primary_color || '#0F52BA'
+              }}
+            >
+              {certificate.certificate_number}
+            </p>
           </div>
         </div>
 
