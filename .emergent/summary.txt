@@ -1,0 +1,199 @@
+<analysis>**original_problem_statement:**
+Build a complete online course platform named BT Academy with a modern, responsive, and user-friendly interface. The platform should support two main roles: Admin and Student.
+
+**PRODUCT REQUIREMENTS:**
+
+*   **Admin Features:**
+    *   Secure admin login (email: , password: ) and dashboard.
+    *   CRUD operations for courses.
+    *   Manage course content (video lessons, text materials).
+    *   Set course prices and manage availability.
+    *   Manage student enrollments and view analytics.
+    *   Auto-generate certificates with a unique, verifiable Certificate Number.
+    *   View, verify, download, and re-issue certificates.
+    *   Manage discount coupons.
+    *   Customize participant certificates.
+
+*   **Student Features:**
+    *   Secure Login and Sign-up system.
+    *   Browse all available courses.
+    *   Enroll in courses after successful payment.
+    *   Access enrolled course content.
+    *   Track progress.
+    *   Download certificate upon course completion.
+
+*   **Certificate System:**
+    *   Unique, non-duplicated, verifiable, and searchable certificate numbers.
+    *   Certificate to display Student Name, Course Name, Completion Date, Unique Certificate Number, and BT Academy branding.
+
+*   **General Features:**
+    *   Payment integration (Razorpay, Stripe, or PayPal - user chose Razorpay).
+    *   Responsive design.
+
+*   **Pre-added Courses:**
+    *   Generative AI Fundamentals, Digital Marketing Certification, Basic Computer Course A to Z, Data Analyst Professional, Data Science Fundamentals, Web Development Guide, Machine Learning Engineer, Google Cloud Certifications, AWS Certifications, Microsoft Certifications.
+
+**User's preferred language**: English
+
+**what currently exists?**
+A full-stack Learning Management System (LMS) application named BT Academy has been built using a FastAPI backend, React frontend, and MongoDB database.
+
+Key implemented features include:
+- Role-based authentication for Admins and Students (JWT).
+- Admin dashboard with analytics (students, courses, revenue).
+- Full CRUD functionality for courses, including a content editor to manage lessons (videos, text).
+- Student dashboard to view enrolled courses and track progress.
+- A complete course catalog and detail pages.
+- A discount coupon system managed by the admin.
+- Razorpay integration for payments. A temporary demo mode was also added for testing without payment.
+- Certificate generation with a unique ID and a verification page.
+- Initial data seeding with 10 courses and an admin user ().
+
+**Last working item**:
+    - Last item agent was working: The agent was implementing a new feature for admins to customize certificate templates. It has already set up the backend models () and API endpoints (). On the frontend, it created the  page, added its route in , and placed a navigation link to it on the  page. The user's last instruction was continue from here.
+    - Status: IN PROGRESS
+    - Agent Testing Done: N
+    - Which testing method agent to use? both
+    - User Testing Done: N
+
+**All Pending/In progress Issue list**:
+  - **Issue 1**: The testing agent previously reported form validation issues during login (). The main agent dismissed this as a Playwright issue after confirming the APIs worked via . This could be a legitimate frontend bug in form handling or state management that needs proper investigation. (Priority: P1)
+
+  Issues Detail:
+  - Issue 1: 
+     - Attempted fixes: The agent tested the backend API directly with  and found it worked. It then assumed the testing agent's Playwright test was faulty and proceeded without fixing the frontend.
+     - Next debug checklist: 
+        1. Review  to understand the exact failure.
+        2. Inspect form handling logic in  and .
+        3. Check for race conditions or incorrect state updates upon form submission.
+        4. Use the screenshot tool to manually test the login flow, paying close attention to the browser console for errors.
+     - Why fix this issue and what will be achieved with the fix? It will ensure the login and registration forms are robust and provide a reliable user experience, preventing potential user frustration.
+     - Status:  NOT STARTED
+     - Is recurring issue? Y
+     - Should Test frontend/backend/both after fix? frontend
+     - Blocked on other issue: None
+
+**In progress Task List**:
+  - **Task 1**: Complete the Certificate Customization Feature (Priority: P0)
+     - Where to resume: The UI for  needs to be built. This includes creating form fields for template properties (e.g., background image, signature, text colors) and connecting them to the backend GET/POST endpoints at . The actual certificate display page () also needs to be updated to fetch and apply the saved template.
+     - What will be achieved with this? Admins will be able to design and manage the look and feel of the certificates issued to students.
+     - Status:  IN PROGRESS
+     - Should Test frontend/backend/both after fix? both
+     - Blocked on something: No
+
+**Upcoming and Future Tasks**
+*   **Upcoming Tasks**:
+    *   (P1) Implement detailed admin analytics as per the original request (beyond the current basic stats).
+    *   (P1) Update the student-facing certificate page () to dynamically use the template created by the admin in the new designer.
+*   **Future Tasks**:
+    *   (P2) Implement bulk coupon code generation, as suggested by the agent.
+    *   (P2) Refine progress tracking UI for students (e.g., checkmarks for completed lessons).
+
+**Completed work in this session**
+- **Recently completed**:
+  - Initial application scaffolding (FastAPI backend, React frontend).
+  - Implemented Admin/Student JWT authentication ().
+  - Seeded 10 courses and created a default admin user.
+  - Created all core pages for Admin and Student flows (e.g., , , ).
+  - Implemented Razorpay payment integration (, ).
+  - Implemented a discount coupon system with admin management (, ).
+  - Implemented a course content editor for admins to manage lessons (, ).
+
+**Earlier issues found/mentioned but not fixed**
+   - **Issue 1**: Form validation errors during testing.
+     - Debug checklist: As mentioned in All Pending/In progress Issue list.
+     - Why to solve this issue and what will be achieved with this? To ensure a stable and error-free login/registration experience for all users.
+     - Should Test frontend/backend/both after fix: frontend
+     - Is recurring issue? Y
+
+**Known issue recurrence from previous fork**
+  - Not applicable.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+- **Backend**: FastAPI, Pydantic, Motor (async MongoDB driver), JWT for authentication.
+- **Frontend**: React, React Router, Tailwind CSS, Shadcn UI components.
+- **Database**: MongoDB.
+- **Payments**: Razorpay.
+- **Architecture**: RESTful API with a decoupled single-page application (SPA) frontend.
+
+**key DB schema**
+  - : {email, password, role, name, created_at}
+  - : {course_id, title, description, price, lessons, category, difficulty, image_url}
+  - : {user_id, course_id, enrolled_at, progress, completed_at}
+  - : {payment_id, user_id, course_id, amount, status, coupon_used}
+  - : {certificate_number, user_id, course_id, issue_date}
+  - : {code, discount_type, value, active, expiry_date, usage_limit}
+  - : {template_id, name, background_image_url, signature_image_url, primary_color, secondary_color, body_font, name_font}
+
+**changes in tech stack**
+  - None.
+
+**All files of reference**
+- : The core FastAPI application containing all API logic for auth, courses, payments, coupons, and certificates.
+- : The main React component that defines all frontend routes and protected routes.
+- : Newly created page for the certificate customization feature (UI not yet implemented).
+- : Modified to include a link to the new designer page.
+- : Page for admins to manage course details and lessons.
+- : Page for admins to manage discount coupons.
+- : Modified to handle coupon application during enrollment.
+- : The Product Requirements Document, updated with completed tasks.
+
+**Areas that need refactoring**:
+- The demo mode toggle ( boolean) in  was a temporary workaround. Now that Razorpay keys are integrated, this logic should be either removed or controlled via an environment variable () to separate testing logic from production code.
+
+**key api endpoints**
+- : Admin login.
+- , : Student registration and login.
+- : CRUD for courses.
+- : CRUD for lessons.
+- : CRUD for coupons.
+- : GET/POST for the certificate template.
+- : Public endpoint to list all courses.
+- : Create a Razorpay payment order.
+- : Verify payment signature and create enrollment.
+- : Public endpoint to verify a certificate by its number.
+
+**Critical Info for New Agent**
+- You are continuing an in-progress task: building the UI for the certificate designer. All backend work and routing are already in place.
+- A demo mode was implemented in the backend () to bypass payments. This should be reviewed now that real credentials are in the  file.
+- Be aware of the previously reported (and dismissed) form validation issue from the testing agent. It might reappear during testing and should be properly investigated this time.
+- The user has provided admin credentials:  / .
+- The user has provided Razorpay keys, which are in .
+
+**documents and test reports created in this job**
+  - 
+  - 
+  - 
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **add one section where admin can customise participant certificate and can manage it**: User requested the certificate designer feature. (In Progress)
+2.  **continue from here**: User instruction to proceed after the agent created the initial files and routes for the certificate designer. (Pending Action)
+3.  **add course structure in admin panel to manage and upload course content directly**: User requested the course content editor. (Completed)
+4.  **add discount coupon while purchasing it is managed by admin**: User requested the coupon system. (Completed)
+5.  **RAZORPAY_KEY_ID - ... RAZORPAY_KEY_SECRET - ...**: User provided Razorpay credentials. (Completed)
+6.  **add payment gateway credential**: Agent requested credentials. (Superseded)
+7.  **i dont have razor pay credential right now skip it for now**: User initially asked to skip payment integration. (Superseded)
+
+**Project Health Check:**
+- **Broken**: The login/registration forms may have a latent validation bug, as reported by the testing agent.
+- **Mocked**: The demo mode for free enrollment is still present in the backend code and acts as a mock for the payment flow.
+
+**3rd Party Integrations**
+- **Razorpay**: Used for processing course payments. Keys are provided by the user and stored in .
+
+**Testing status**
+  - Testing agent used after significant changes: YES
+  - Troubleshoot agent used after agent stuck in loop: NO
+  - Test files created: []
+  - Known regressions: None, but there is one unresolved test failure regarding form validation that was ignored by the previous agent.
+
+**Credentials to test flow:**
+- **Admin**:  / 
+
+**What agent forgot to execute**
+- The agent has set up the backend and routing for the certificate designer but has not yet built the frontend UI in .
+- The agent has not updated the student-facing  page to fetch and apply the custom template designed by the admin.
+- The agent did not fully resolve the form validation issue reported by , dismissing it as a tool error.</analysis>
